@@ -2,6 +2,10 @@
 
 use App\Http\Controllers\V1\Audits\ListAuditsController;
 use App\Http\Controllers\V1\Availability\ListAvailabilityController;
+use App\Http\Controllers\V1\Backups\CreateBackupController;
+use App\Http\Controllers\V1\Backups\DownloadBackupController;
+use App\Http\Controllers\V1\Backups\ListBackupsController;
+use App\Http\Controllers\V1\Backups\RestoreBackupController;
 use App\Http\Controllers\V1\Billing\BillingSummaryController;
 use App\Http\Controllers\V1\BillPayments\AddBillPaymentController;
 use App\Http\Controllers\V1\BillPayments\DeleteBillPaymentController;
@@ -82,6 +86,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::get('/audits', ListAuditsController::class);
+
+    Route::get('/backups', ListBackupsController::class);
+    Route::post('/backups', CreateBackupController::class);
+    Route::get('/backups/{filename}', DownloadBackupController::class)
+        ->where('filename', 'car-rental-\d{4}-\d{2}-\d{2}-\d{6}\.sql\.gz');
+    Route::post('/backups/{filename}/restore', RestoreBackupController::class)
+        ->where('filename', 'car-rental-\d{4}-\d{2}-\d{2}-\d{6}\.sql\.gz');
 
     Route::prefix('dashboard')->group(function () {
         Route::get('/customer-overview', CustomerOverviewController::class);

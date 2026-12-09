@@ -374,6 +374,26 @@ http://127.0.0.1:8000/api
 
 ---
 
+## Backup
+
+Uploaded files are stored once on S3 (`MEDIA_DISK=s3`, bucket `AWS_BUCKET`). Database dumps go to a separate bucket, `AWS_BACKUP_BUCKET`. Replaced or deleted files stay in the media bucket under `media-retention/` for `BACKUP_RETENTION_DAYS` (default 30). Dumps in the backup bucket are kept for the same number of days.
+
+Set `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_BUCKET`, and `AWS_BACKUP_BUCKET` before the first backup. `mysqldump` and `mysql` must be on the PATH. The Docker image already includes them.
+
+```bash
+php artisan media:move-to-s3
+php artisan backup:database
+php artisan schedule:work
+```
+
+- `php artisan media:move-to-s3` runs once. It copies media that is still on the local `public` disk to S3 and leaves the local files in place.
+- `php artisan backup:database` writes `car-rental-YYYY-MM-DD-HHMMSS.sql.gz` to `AWS_BACKUP_BUCKET`, then deletes dumps and retained files older than the retention window. The scheduler runs this every day at 02:00 UTC. A manual backup from the dashboard writes the database dump only and does not prune retained files.
+- `php artisan schedule:work` is the process the `car-rental-scheduler` container runs so the daily command fires.
+
+Owner and admin users can list, create, download, and restore backups from `/api/v1/backups`. Restore replaces the live database, then copies any missing file from `media-retention/` back to its original S3 key. Send `{ "confirm": "RESTORE" }` with the restore request.
+
+---
+
 ## Postman Collection
 
 Import [Car-Rental-API.postman_collection.json](Car-Rental-API.postman_collection.json) into Postman.
