@@ -228,3 +228,42 @@ test('unknown backup names are not found', function () {
     getJson('/api/v1/backups/not-a-backup.sql')->assertNotFound();
     getJson('/api/v1/backups/car-rental-2026-12-03-020000.sql.gz')->assertNotFound();
 });
+
+/**
+ * @param  array<string, string>  $environment
+ * @return array<string, array<string, mixed>>
+ */
+function filesystemDisksWithEnvironment(array $environment): array
+{
+    $keys = ['AWS_BACKUP_REGION', 'AWS_DEFAULT_REGION'];
+    $original = array_combine($keys, array_map(fn (string $key) => getenv($key), $keys));
+
+    foreach ($keys as $key) {
+        putenv(isset($environment[$key]) ? "{$key}={$environment[$key]}" : $key);
+        unset($_ENV[$key], $_SERVER[$key]);
+    }
+
+    try {
+        return (require config_path('filesystems.php'))['disks'];
+    } finally {
+        foreach ($original as $key => $value) {
+            putenv($value === false ? $key : "{$key}={$value}");
+        }
+    }
+}
+
+test('the backup disk uses its own region while the media disk keeps the default', function () {
+    $disks = filesystemDisksWithEnvironment([
+        'AWS_DEFAULT_REGION' => 'us-east-1',
+        'AWS_BACKUP_REGION' => 'ap-southeast-1',
+    ]);
+
+    expect($disks['backups']['region'])->toBe('ap-southeast-1')
+        ->and($disks['s3']['region'])->toBe('us-east-1');
+});
+
+test('the backup disk falls back to the default region', function () {
+    $disks = filesystemDisksWithEnvironment(['AWS_DEFAULT_REGION' => 'us-east-1']);
+
+    expect($disks['backups']['region'])->toBe('us-east-1');
+});

@@ -378,7 +378,7 @@ http://127.0.0.1:8000/api
 
 Uploaded files are stored once on S3 (`MEDIA_DISK=s3`, bucket `AWS_BUCKET`). Database dumps go to a separate bucket, `AWS_BACKUP_BUCKET`. Replaced or deleted files stay in the media bucket under `media-retention/` for `BACKUP_RETENTION_DAYS` (default 30). Dumps in the backup bucket are kept for the same number of days.
 
-Set `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_BUCKET`, and `AWS_BACKUP_BUCKET` before the first backup. `mysqldump` and `mysql` must be on the PATH. The Docker image already includes them.
+Set `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_BUCKET`, and `AWS_BACKUP_BUCKET` before the first backup. Set `AWS_BACKUP_REGION` when the backup bucket is in a different region from the media bucket; it defaults to `AWS_DEFAULT_REGION`. `mysqldump` and `mysql` must be on the PATH. The Docker image already includes them.
 
 ```bash
 php artisan media:move-to-s3
