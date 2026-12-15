@@ -15,6 +15,7 @@ class ListCustomersRequest extends FormRequest
     {
         return [
             'per_page' => 'sometimes|integer|min:1|max:100',
+            'filter' => ['sometimes', 'string', 'max:100'],
         ];
     }
 }

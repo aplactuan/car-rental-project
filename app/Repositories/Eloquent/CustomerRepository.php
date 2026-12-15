@@ -13,9 +13,35 @@ class CustomerRepository extends BaseRepository implements CustomerRepositoryInt
         parent::__construct($model);
     }
 
-    public function paginate(int $perPage = 15)
+    public function paginate(int $perPage = 15, array $filters = [])
     {
-        return $this->model->paginate($perPage);
+        return $this->applyFilters($this->model->newQuery(), $filters)->paginate($perPage);
+    }
+
+    protected function applyFilters($query, array $filters)
+    {
+        return $this->applySearchFilter($query, $filters['filter'] ?? null);
+    }
+
+    /**
+     * Case-insensitive partial match on name and contact details.
+     */
+    protected function applySearchFilter($query, ?string $filter)
+    {
+        if ($filter === null || trim($filter) === '') {
+            return $query;
+        }
+
+        $escaped = addcslashes(mb_strtolower(trim($filter)), '%_\\');
+        $pattern = "%{$escaped}%";
+
+        return $query->where(function ($customerQuery) use ($pattern) {
+            $customerQuery
+                ->whereRaw('LOWER(name) LIKE ?', [$pattern])
+                ->orWhereRaw('LOWER(contact_person) LIKE ?', [$pattern])
+                ->orWhereRaw('LOWER(contact_email) LIKE ?', [$pattern])
+                ->orWhereRaw('LOWER(contact_mobile_number) LIKE ?', [$pattern]);
+        });
     }
 
     public function find($id)
