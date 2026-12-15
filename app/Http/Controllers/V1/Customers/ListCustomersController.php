@@ -14,7 +14,8 @@ class ListCustomersController extends Controller
     public function __invoke(ListCustomersRequest $request)
     {
         $perPage = $request->input('per_page', 15);
-        $customers = $this->customer->paginate($perPage);
+        $filters = $request->only(['filter']);
+        $customers = $this->customer->paginate($perPage, $filters);
 
         return CustomerResource::collection($customers);
     }
