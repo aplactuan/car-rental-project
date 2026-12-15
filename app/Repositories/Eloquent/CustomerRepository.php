@@ -15,7 +15,10 @@ class CustomerRepository extends BaseRepository implements CustomerRepositoryInt
 
     public function paginate(int $perPage = 15, array $filters = [])
     {
-        return $this->applyFilters($this->model->newQuery(), $filters)->paginate($perPage);
+        return $this->applyFilters($this->model->newQuery(), $filters)
+            ->orderBy('name')
+            ->orderBy('id')
+            ->paginate($perPage);
     }
 
     protected function applyFilters($query, array $filters)
